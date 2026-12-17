@@ -2,7 +2,8 @@
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://ecommerce-behavior-segmentation.streamlit.app/)
 
-**Live Deployment:** [ecommerce-behavior-segmentation.streamlit.app](https://ecommerce-behavior-segmentation.streamlit.app/)
+**Live Deployment:** [ecommerce-behavior-segmentation.streamlit.app](https://ecommerce-behavior-segmentation.streamlit.app/)  
+**Project Report (PDF):** [report/ecommerce-behavior-segmentation-report.pdf](report/ecommerce-behavior-segmentation-report.pdf)
 
 ---
 
@@ -49,7 +50,8 @@ ecommerce-behavior-segmentation/
 │   ├── ecommerce-behavior-2026.ipynb      # Main DuckDB + Scikit-Learn analysis notebook
 │   └── ecommerce-behavior-2026 (1).ipynb  # Earlier draft notebook
 ├── report/
-│   └── .gitkeep                           # Placeholder for reports
+│   ├── .gitkeep
+│   └── ecommerce-behavior-segmentation-report.pdf  # Full analytical PDF report with charts
 ├── app.py                                 # Interactive Streamlit dashboard & simulator
 ├── requirements.txt                       # Python dependencies for Streamlit deployment
 └── README.md                              # Project documentation
