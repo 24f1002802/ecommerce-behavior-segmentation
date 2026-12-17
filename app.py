@@ -173,8 +173,9 @@ page = st.sidebar.radio(
 
 st.sidebar.markdown("---")
 st.sidebar.markdown(
-    "**Dataset:** REES46 Multi-Category Store  \n"
-    "**Volume:** 109,950,743 Events  \n"
+    "**Dataset:** [REES46 Multi-Category Store](https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store)  \n"
+    "**Source:** [REES46 Open CDP](https://rees46.com/en/open-cdp)  \n"
+    "**Volume:** 109,950,743 Events (14.68 GB)  \n"
     "**Buyers Segmented:** 697,470  \n"
     "**Engine:** DuckDB + Scikit-Learn"
 )
