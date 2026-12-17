@@ -1,19 +1,85 @@
 # E-Commerce Customer Segmentation & Funnel Analytics (110M+ Events)
 
-Interactive Streamlit dashboard and DuckDB + Scikit-Learn pipeline analyzing **109,950,743** e-commerce clickstream events (`2019-Oct.csv` & `2019-Nov.csv`) and segmenting **697,470** buying customers.
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://ecommerce-behavior-segmentation.streamlit.app/)
 
-## Dataset Attribution
+**Live Deployment:** [ecommerce-behavior-segmentation.streamlit.app](https://ecommerce-behavior-segmentation.streamlit.app/)
+
+---
+
+## About This Project
+This project processes **109,950,743** e-commerce clickstream events (~14.68 GB across `2019-Oct.csv` and `2019-Nov.csv`) out-of-core using **DuckDB**, performs funnel and anomaly analysis, engineers **RFM + Behavioral features** for **697,470 buying customers**, and applies **Unsupervised Machine Learning** (`log1p` → `StandardScaler` → `PCA` → `KMeans`) to segment customers into actionable groups:
+
+- **VIP Loyalists** (19.9% of buyers, \$2,255.20 avg spend, 5.00 avg purchase frequency)
+- **Window-Shoppers** (48.4% of buyers, 70.59 avg views, 15.11% session conversion)
+- **Direct / High-Intent** (31.7% of buyers, 69.80% session conversion, 7.42 avg views)
+
+The interactive **Streamlit** web application includes a **Light/Dark mode toggle**, interactive Plotly funnel/category/anomaly visualizations, a 5-model clustering comparison (`KMeans`, `MiniBatchKMeans`, `GaussianMixture`, `Agglomerative`, `DBSCAN`), and a live **Segment Simulator**.
+
+---
+
+## Dataset & Attribution
 - **Kaggle Dataset:** [eCommerce behavior data from multi category store](https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store) by Michael Kechinov
-- **Data Source:** [REES46 Marketing Platform](https://rees46.com/) ([Open CDP](https://rees46.com/en/open-cdp))
-- **Files Used:** `2019-Oct.csv` (42,448,764 rows) & `2019-Nov.csv` (67,501,979 rows) — 14.68 GB combined
+- **Original Source:** [REES46 Marketing Platform](https://rees46.com/) ([Open CDP](https://rees46.com/en/open-cdp))
+- **Files Used:** `2019-Oct.csv` (42,448,764 rows) & `2019-Nov.csv` (67,501,979 rows) — 9 columns (`event_time`, `event_type`, `product_id`, `category_id`, `category_code`, `brand`, `price`, `user_id`, `user_session`)
 
-## Project Structure
-- `app.py` — Streamlit dashboard (Funnel & EDA, Customer Segments, Model Comparison, Interactive Segment Simulator, Business Recommendations)
-- `notebook/ecommerce-behavior-2026.ipynb` — Full DuckDB SQL & Scikit-Learn clustering notebook
-- `assets/` — Extracted notebook visualizations
-- `requirements.txt` — Python dependencies for Streamlit deployment
+---
 
-## Deploy on Streamlit Community Cloud
-1. Push this repository to GitHub.
-2. Open [share.streamlit.io](https://share.streamlit.io/) and select this repository (`main` branch, `app.py`).
-3. Click **Deploy**.
+## File Structure
+```text
+ecommerce-behavior-segmentation/
+├── .streamlit/
+│   └── config.toml                        # Default Light Mode theme configuration
+├── assets/                                # Extracted EDA & ML visualizations from notebook
+│   ├── eda_daily_trend.png
+│   ├── model_comparison_metrics.png
+│   ├── model_comparison_scatter.png
+│   ├── pca_clusters.png
+│   ├── rfm_distributions.png
+│   ├── segment_profiles.png
+│   └── top_brands_hourly.png
+├── notebook/
+│   ├── .gitkeep
+│   ├── ecommerce-behavior-2026.ipynb      # Main DuckDB + Scikit-Learn analysis notebook
+│   └── ecommerce-behavior-2026 (1).ipynb  # Earlier draft notebook
+├── report/
+│   └── .gitkeep                           # Placeholder for reports
+├── app.py                                 # Interactive Streamlit dashboard & simulator
+├── requirements.txt                       # Python dependencies for Streamlit deployment
+└── README.md                              # Project documentation
+```
+
+---
+
+## How to Run Locally
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/24f1002802/ecommerce-behavior-segmentation.git
+   cd ecommerce-behavior-segmentation
+   ```
+2. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. **Run the Streamlit app:**
+   ```bash
+   streamlit run app.py
+   ```
+
+---
+
+## How to Deploy on Streamlit Community Cloud
+1. Push your code to the `main` branch on GitHub.
+2. Go to [share.streamlit.io](https://share.streamlit.io/) and sign in with GitHub.
+3. Click **Create app** → **Yup, I have an app**.
+4. Choose:
+   - **Repository:** `24f1002802/ecommerce-behavior-segmentation`
+   - **Branch:** `main`
+   - **Main file path:** `app.py`
+5. Click **Deploy** (pre-aggregated metrics and `assets/` are included in the repo, so no 14.68 GB CSV download is required).
+
+---
+
+## Author
+- **Name:** Shubham Yadav
+- **Education:** IIT Madras — BS in Data Science and Applications
+- **LinkedIn:** [linkedin.com/in/shubham-yadav-402483345](https://www.linkedin.com/in/shubham-yadav-402483345)
