@@ -157,9 +157,35 @@ def classify_customer(recency: float, freq: float, monetary: float, views: float
 
 
 # ---------------------------------------------------------------------------
-# Sidebar Navigation
+# Sidebar Navigation & Theme Switcher
 # ---------------------------------------------------------------------------
 st.sidebar.title("Navigation")
+dark_mode = st.sidebar.toggle("Dark Mode", value=False)
+plotly_template = "plotly_dark" if dark_mode else "plotly_white"
+
+if dark_mode:
+    st.markdown(
+        """
+        <style>
+        .stApp { background-color: #0F172A; color: #F8FAFC; }
+        section[data-testid="stSidebar"] { background-color: #1E293B; color: #F8FAFC; }
+        [data-testid="stMetricValue"], [data-testid="stMetricLabel"] { color: #F8FAFC; }
+        .stMarkdown, .stCaption, h1, h2, h3, p, label { color: #F8FAFC !important; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+else:
+    st.markdown(
+        """
+        <style>
+        .stApp { background-color: #FFFFFF; color: #0F172A; }
+        section[data-testid="stSidebar"] { background-color: #F1F5F9; color: #0F172A; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
 page = st.sidebar.radio(
     "Select Section",
     [
@@ -223,7 +249,7 @@ elif page == "Funnel & EDA Insights":
             color="Stage",
             color_discrete_sequence=["#3B82F6", "#F59E0B", "#10B981"],
         )
-        fig_funnel.update_layout(showlegend=False, height=380)
+        fig_funnel.update_layout(showlegend=False, height=380, template=plotly_template)
         st.plotly_chart(fig_funnel, use_container_width=True)
 
     with c2:
@@ -237,7 +263,7 @@ elif page == "Funnel & EDA Insights":
             color="Revenue ($)",
             color_continuous_scale="Blues",
         )
-        fig_cat.update_layout(coloraxis_showscale=False, height=380)
+        fig_cat.update_layout(coloraxis_showscale=False, height=380, template=plotly_template)
         st.plotly_chart(fig_cat, use_container_width=True)
 
     st.markdown("### Mid-November Anomaly Investigation (Nov 14 – Nov 18)")
@@ -254,6 +280,7 @@ elif page == "Funnel & EDA Insights":
         title="Logging Outage on Nov 15 Followed by Weekend Surge (Nov 16–17)",
         yaxis_title="Revenue ($)",
         height=350,
+        template=plotly_template,
     )
     st.plotly_chart(fig_anom, use_container_width=True)
 
@@ -278,6 +305,7 @@ elif page == "Customer Segments & ML":
             hole=0.45,
             color_discrete_sequence=["#10B981", "#F59E0B", "#3B82F6"],
         )
+        fig_seg_size.update_layout(template=plotly_template)
         st.plotly_chart(fig_seg_size, use_container_width=True)
 
     with c2:
@@ -290,7 +318,7 @@ elif page == "Customer Segments & ML":
             title="Average Spend ($) vs Segment",
             color_discrete_sequence=["#10B981", "#F59E0B", "#3B82F6"],
         )
-        fig_seg_spend.update_layout(showlegend=False)
+        fig_seg_spend.update_layout(showlegend=False, template=plotly_template)
         st.plotly_chart(fig_seg_spend, use_container_width=True)
 
     st.markdown("### Multi-Model Comparison (20,000-Customer Sample)")
@@ -303,7 +331,7 @@ elif page == "Customer Segments & ML":
         color_continuous_scale="Teal",
         title="Clustering Silhouette Score (Higher = Better)",
     )
-    fig_models.update_layout(coloraxis_showscale=False, yaxis_range=[0, 0.5])
+    fig_models.update_layout(coloraxis_showscale=False, yaxis_range=[0, 0.5], template=plotly_template)
     st.plotly_chart(fig_models, use_container_width=True)
 
     with st.expander("View Original Notebook ML & PCA Charts"):
