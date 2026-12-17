@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import streamlit as st
 
 st.set_page_config(
@@ -129,6 +130,27 @@ SEGMENT_RECOMMENDATIONS = {
 }
 
 
+SEGMENT_COLORS = {
+    "VIP Loyalists": "#10B981",
+    "Window-Shoppers": "#F59E0B",
+    "Direct / High-Intent": "#3B82F6",
+}
+
+
+def style_fig(fig: go.Figure, template: str, height: int | None = None) -> go.Figure:
+    """Apply consistent theme, transparent background, and margins to Plotly figures."""
+    layout_kwargs = dict(
+        template=template,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        margin=dict(l=20, r=20, t=50, b=20),
+    )
+    if height is not None:
+        layout_kwargs["height"] = height
+    fig.update_layout(**layout_kwargs)
+    return fig
+
+
 def show_asset(filename: str, caption: str) -> None:
     """Display an extracted notebook chart if available."""
     path = os.path.join("assets", filename)
@@ -231,7 +253,22 @@ if page == "Overview & Data Quality":
     )
 
     st.markdown("### Data Discovery & Quality Audit")
-    st.dataframe(QUALITY_DF, use_container_width=True, hide_index=True)
+    q_col1, q_col2 = st.columns([1.2, 1])
+    with q_col1:
+        st.dataframe(QUALITY_DF, use_container_width=True, hide_index=True)
+    with q_col2:
+        fig_quality = px.bar(
+            QUALITY_DF.iloc[1:].sort_values("Count", ascending=True),
+            x="Count",
+            y="Metric",
+            orientation="h",
+            text_auto=".2s",
+            color="Count",
+            color_continuous_scale="Blues",
+            title="Row Volume & Data Quality Breakdown",
+        )
+        fig_quality.update_layout(coloraxis_showscale=False)
+        st.plotly_chart(style_fig(fig_quality, plotly_template, height=320), use_container_width=True)
 
 # ---------------------------------------------------------------------------
 # Page 2: Funnel & EDA Insights
@@ -246,43 +283,79 @@ elif page == "Funnel & EDA Insights":
             x="Events",
             y="Stage",
             text="Share (%)",
+            hover_data={"Unique Users": ":,"},
             color="Stage",
             color_discrete_sequence=["#3B82F6", "#F59E0B", "#10B981"],
         )
-        fig_funnel.update_layout(showlegend=False, height=380, template=plotly_template)
-        st.plotly_chart(fig_funnel, use_container_width=True)
+        fig_funnel.update_layout(showlegend=False)
+        st.plotly_chart(style_fig(fig_funnel, plotly_template, height=390), use_container_width=True)
 
     with c2:
-        st.markdown("### Top 10 Categories by Revenue")
+        st.markdown("### Top 10 Categories")
+        cat_metric = st.radio(
+            "Category Metric",
+            ["Revenue ($)", "Purchases", "Avg Order Value ($)"],
+            horizontal=True,
+            label_visibility="collapsed",
+        )
+        cat_df = CATEGORIES_DF.copy()
+        cat_df["Avg Order Value ($)"] = (cat_df["Revenue ($)"] / cat_df["Purchases"]).round(2)
+        text_fmt = "$.2s" if cat_metric == "Revenue ($)" else ("$.2f" if cat_metric == "Avg Order Value ($)" else ".2s")
         fig_cat = px.bar(
-            CATEGORIES_DF.sort_values("Revenue ($)", ascending=True),
-            x="Revenue ($)",
+            cat_df.sort_values(cat_metric, ascending=True),
+            x=cat_metric,
             y="Category",
             orientation="h",
-            text_auto=".2s",
-            color="Revenue ($)",
+            text_auto=text_fmt,
+            hover_data={"Purchases": ":,", "Revenue ($)": ":,.0f"},
+            color=cat_metric,
             color_continuous_scale="Blues",
         )
-        fig_cat.update_layout(coloraxis_showscale=False, height=380, template=plotly_template)
-        st.plotly_chart(fig_cat, use_container_width=True)
+        fig_cat.update_layout(coloraxis_showscale=False)
+        st.plotly_chart(style_fig(fig_cat, plotly_template, height=350), use_container_width=True)
 
     st.markdown("### Mid-November Anomaly Investigation (Nov 14 – Nov 18)")
-    fig_anom = go.Figure()
+    fig_anom = make_subplots(specs=[[{"secondary_y": True}]])
     fig_anom.add_trace(
         go.Bar(
             x=NOV_ANOMALY_DF["Date"],
             y=NOV_ANOMALY_DF["Revenue ($)"],
             name="Revenue ($)",
             marker_color=["#64748B", "#EF4444", "#3B82F6", "#10B981", "#64748B"],
-        )
+            hovertemplate="%{x}<br>Revenue: $%{y:,.2f}<extra></extra>",
+        ),
+        secondary_y=False,
+    )
+    fig_anom.add_trace(
+        go.Scatter(
+            x=NOV_ANOMALY_DF["Date"],
+            y=NOV_ANOMALY_DF["Purchases"],
+            name="Purchases",
+            mode="lines+markers+text",
+            text=[f"{p:,}" for p in NOV_ANOMALY_DF["Purchases"]],
+            textposition="top center",
+            line=dict(color="#F59E0B", width=3),
+            marker=dict(size=9),
+            hovertemplate="%{x}<br>Purchases: %{y:,}<extra></extra>",
+        ),
+        secondary_y=True,
+    )
+    fig_anom.add_annotation(
+        x="2019-11-15",
+        y=0,
+        text="Logging Outage ($0)",
+        showarrow=True,
+        arrowhead=2,
+        ay=-45,
+        font=dict(color="#EF4444", size=12),
     )
     fig_anom.update_layout(
         title="Logging Outage on Nov 15 Followed by Weekend Surge (Nov 16–17)",
-        yaxis_title="Revenue ($)",
-        height=350,
-        template=plotly_template,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
-    st.plotly_chart(fig_anom, use_container_width=True)
+    fig_anom.update_yaxes(title_text="Revenue ($)", secondary_y=False)
+    fig_anom.update_yaxes(title_text="Purchases", secondary_y=True)
+    st.plotly_chart(style_fig(fig_anom, plotly_template, height=380), use_container_width=True)
 
     with st.expander("View Original Notebook EDA Charts (Daily Trend, Top Brands & Peak Hours)"):
         show_asset("eda_daily_trend.png", "Daily Clickstream & Revenue Trend")
@@ -303,23 +376,76 @@ elif page == "Customer Segments & ML":
             values="Customers",
             title="Customer Share by Segment",
             hole=0.45,
-            color_discrete_sequence=["#10B981", "#F59E0B", "#3B82F6"],
+            color="Segment",
+            color_discrete_map=SEGMENT_COLORS,
         )
-        fig_seg_size.update_layout(template=plotly_template)
-        st.plotly_chart(fig_seg_size, use_container_width=True)
+        fig_seg_size.update_traces(textinfo="percent+label")
+        st.plotly_chart(style_fig(fig_seg_size, plotly_template, height=380), use_container_width=True)
 
     with c2:
-        fig_seg_spend = px.bar(
+        seg_metric = st.selectbox(
+            "Compare Segment Metric",
+            ["Avg Spend ($)", "Session Conversion (%)", "Avg Views", "Avg Carts", "Frequency", "Recency (days)"],
+        )
+        fmt_map = {
+            "Avg Spend ($)": "$.2f",
+            "Session Conversion (%)": ".2f",
+            "Avg Views": ".1f",
+            "Avg Carts": ".2f",
+            "Frequency": ".2f",
+            "Recency (days)": ".1f",
+        }
+        fig_seg_metric = px.bar(
             SEGMENTS_DF,
             x="Segment",
-            y="Avg Spend ($)",
+            y=seg_metric,
             color="Segment",
-            text_auto="$.2f",
-            title="Average Spend ($) vs Segment",
-            color_discrete_sequence=["#10B981", "#F59E0B", "#3B82F6"],
+            text_auto=fmt_map[seg_metric],
+            title=f"{seg_metric} by Segment",
+            color_discrete_map=SEGMENT_COLORS,
         )
-        fig_seg_spend.update_layout(showlegend=False, template=plotly_template)
-        st.plotly_chart(fig_seg_spend, use_container_width=True)
+        fig_seg_metric.update_layout(showlegend=False)
+        st.plotly_chart(style_fig(fig_seg_metric, plotly_template, height=330), use_container_width=True)
+
+    c3, c4 = st.columns(2)
+    with c3:
+        radar_cols = ["Recency (days)", "Frequency", "Avg Spend ($)", "Avg Views", "Avg Carts", "Session Conversion (%)"]
+        fig_radar = go.Figure()
+        for _, row in SEGMENTS_DF.iterrows():
+            norm_vals = [float(row[col] / SEGMENTS_DF[col].max()) for col in radar_cols]
+            fig_radar.add_trace(
+                go.Scatterpolar(
+                    r=norm_vals + [norm_vals[0]],
+                    theta=radar_cols + [radar_cols[0]],
+                    fill="toself",
+                    name=row["Segment"],
+                    line_color=SEGMENT_COLORS[row["Segment"]],
+                    opacity=0.65,
+                )
+            )
+        fig_radar.update_layout(
+            title="Normalized Segment Profile Radar (Relative to Max)",
+            polar=dict(radialaxis=dict(visible=True, range=[0, 1])),
+            legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5),
+        )
+        st.plotly_chart(style_fig(fig_radar, plotly_template, height=420), use_container_width=True)
+
+    with c4:
+        fig_bubble = px.scatter(
+            SEGMENTS_DF,
+            x="Avg Views",
+            y="Session Conversion (%)",
+            size="Customers",
+            color="Segment",
+            text="Segment",
+            size_max=65,
+            hover_data={"Avg Spend ($)": ":$.2f", "Frequency": ":.2f", "Customers": ":,"},
+            color_discrete_map=SEGMENT_COLORS,
+            title="Browsing vs. Conversion Rate (Bubble Size = Customers)",
+        )
+        fig_bubble.update_traces(textposition="top center")
+        fig_bubble.update_layout(showlegend=False)
+        st.plotly_chart(style_fig(fig_bubble, plotly_template, height=420), use_container_width=True)
 
     st.markdown("### Multi-Model Comparison (20,000-Customer Sample)")
     fig_models = px.bar(
@@ -328,11 +454,12 @@ elif page == "Customer Segments & ML":
         y="Silhouette Score",
         color="Silhouette Score",
         text_auto=".4f",
+        hover_data=["Clusters Found"],
         color_continuous_scale="Teal",
         title="Clustering Silhouette Score (Higher = Better)",
     )
-    fig_models.update_layout(coloraxis_showscale=False, yaxis_range=[0, 0.5], template=plotly_template)
-    st.plotly_chart(fig_models, use_container_width=True)
+    fig_models.update_layout(coloraxis_showscale=False, yaxis_range=[0, 0.5])
+    st.plotly_chart(style_fig(fig_models, plotly_template, height=360), use_container_width=True)
 
     with st.expander("View Original Notebook ML & PCA Charts"):
         show_asset("rfm_distributions.png", "RFM Feature Distributions (Log-Normal Monetary)")
@@ -366,7 +493,64 @@ elif page == "Segment Simulator":
     dist_df = pd.DataFrame(
         {"Segment": list(distances.keys()), "Normalized Distance to Centroid": list(distances.values())}
     ).sort_values("Normalized Distance to Centroid")
-    st.dataframe(dist_df, use_container_width=True, hide_index=True)
+
+    sim_c1, sim_c2 = st.columns(2)
+    with sim_c1:
+        sim_labels = ["Recency", "Frequency", "Monetary", "Views", "Carts", "Conv. Rate"]
+        user_vec = np.array([
+            np.log1p(recency),
+            np.log1p(frequency),
+            np.log1p(monetary),
+            np.log1p(total_views),
+            np.log1p(total_carts),
+            np.log1p(conv_rate),
+        ])
+        max_vec = np.maximum(user_vec, np.max(list(SEGMENT_CENTROIDS.values()), axis=0))
+        max_vec = np.where(max_vec == 0, 1.0, max_vec)
+
+        fig_sim_radar = go.Figure()
+        for seg_name, centroid in SEGMENT_CENTROIDS.items():
+            c_norm = (centroid / max_vec).tolist()
+            fig_sim_radar.add_trace(
+                go.Scatterpolar(
+                    r=c_norm + [c_norm[0]],
+                    theta=sim_labels + [sim_labels[0]],
+                    name=seg_name,
+                    line=dict(color=SEGMENT_COLORS[seg_name], dash="dot"),
+                    opacity=0.7,
+                )
+            )
+        u_norm = (user_vec / max_vec).tolist()
+        fig_sim_radar.add_trace(
+            go.Scatterpolar(
+                r=u_norm + [u_norm[0]],
+                theta=sim_labels + [sim_labels[0]],
+                fill="toself",
+                name="Simulated Customer",
+                line=dict(color="#EC4899", width=3),
+                opacity=0.85,
+            )
+        )
+        fig_sim_radar.update_layout(
+            title="Simulated Customer vs. Segment Centroids (log1p Normalized)",
+            polar=dict(radialaxis=dict(visible=True, range=[0, 1])),
+            legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5),
+        )
+        st.plotly_chart(style_fig(fig_sim_radar, plotly_template, height=400), use_container_width=True)
+
+    with sim_c2:
+        fig_dist = px.bar(
+            dist_df.sort_values("Normalized Distance to Centroid", ascending=False),
+            x="Normalized Distance to Centroid",
+            y="Segment",
+            orientation="h",
+            color="Segment",
+            text_auto=".3f",
+            color_discrete_map=SEGMENT_COLORS,
+            title="Distance to Each Segment Centroid (Lower = Closer Match)",
+        )
+        fig_dist.update_layout(showlegend=False)
+        st.plotly_chart(style_fig(fig_dist, plotly_template, height=400), use_container_width=True)
 
 # ---------------------------------------------------------------------------
 # Page 5: Business Recommendations

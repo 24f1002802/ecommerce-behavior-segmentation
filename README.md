@@ -21,7 +21,16 @@ This project processes **109,950,743** e-commerce clickstream events (~14.68 GB 
 - **Window-Shoppers** (48.4% of buyers, 70.59 avg views, 15.11% session conversion)
 - **Direct / High-Intent** (31.7% of buyers, 69.80% session conversion, 7.42 avg views)
 
-The interactive **Streamlit** web application includes a **Light/Dark mode toggle**, interactive Plotly funnel/category/anomaly visualizations, a 5-model clustering comparison (`KMeans`, `MiniBatchKMeans`, `GaussianMixture`, `Agglomerative`, `DBSCAN`), and a live **Segment Simulator**.
+The interactive **Streamlit + Plotly** web application includes a **Light/Dark mode toggle**, interactive Plotly visualizations (conversion funnel, category revenue/purchases/AOV switcher, dual-axis mid-November anomaly chart, normalized segment profile radar, browsing vs. conversion bubble chart), a 5-model clustering comparison, and a live **Segment Simulator** with centroid radar comparison.
+
+### Model Comparison & Silhouette Scores (20,000-Customer Sample)
+| Model | Clusters Found | Silhouette Score |
+| --- | :---: | :---: |
+| **KMeans (`k=3`)** *(selected)* | 3 | **0.3990** *(0.3995 in grid search)* |
+| MiniBatchKMeans (`k=3`) | 3 | 0.3989 |
+| GaussianMixture (`k=3`) | 3 | 0.3988 |
+| Agglomerative (`k=3`) | 3 | 0.3450 |
+| DBSCAN (`eps=0.5`) | 1 | N/A |
 
 ---
 
