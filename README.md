@@ -6,6 +6,13 @@
 
 ---
 
+## Author
+- **Name:** Shubham Yadav
+- **Education:** IIT Madras — BS in Data Science and Applications
+- **LinkedIn:** [linkedin.com/in/shubham-yadav-402483345](https://www.linkedin.com/in/shubham-yadav-402483345)
+
+---
+
 ## About This Project
 This project processes **109,950,743** e-commerce clickstream events (~14.68 GB across `2019-Oct.csv` and `2019-Nov.csv`) out-of-core using **DuckDB**, performs funnel and anomaly analysis, engineers **RFM + Behavioral features** for **697,470 buying customers**, and applies **Unsupervised Machine Learning** (`log1p` → `StandardScaler` → `PCA` → `KMeans`) to segment customers into actionable groups:
 
@@ -76,10 +83,3 @@ ecommerce-behavior-segmentation/
    - **Branch:** `main`
    - **Main file path:** `app.py`
 5. Click **Deploy** (pre-aggregated metrics and `assets/` are included in the repo, so no 14.68 GB CSV download is required).
-
----
-
-## Author
-- **Name:** Shubham Yadav
-- **Education:** IIT Madras — BS in Data Science and Applications
-- **LinkedIn:** [linkedin.com/in/shubham-yadav-402483345](https://www.linkedin.com/in/shubham-yadav-402483345)
