@@ -21,7 +21,7 @@ This project processes **109,950,743** e-commerce clickstream events (~14.68 GB 
 - **Window-Shoppers** (48.4% of buyers, 70.59 avg views, 15.11% session conversion)
 - **Direct / High-Intent** (31.7% of buyers, 69.80% session conversion, 7.42 avg views)
 
-The interactive **Streamlit + Plotly** web application includes a **Light/Dark mode toggle**, interactive Plotly visualizations (conversion funnel, category revenue/purchases/AOV switcher, dual-axis mid-November anomaly chart, normalized segment profile radar, browsing vs. conversion bubble chart), a 5-model clustering comparison, and a live **Segment Simulator** with centroid radar comparison.
+The interactive **Streamlit + Plotly** web application includes a **Light/Dark mode toggle**, card-style sidebar navigation, interactive Plotly visualizations (conversion funnel, category revenue/purchases/AOV switcher, dual-axis mid-November anomaly chart, normalized segment profile radar, browsing vs. conversion bubble chart), a 5-model clustering comparison, a live **Segment Simulator**, and an **Analyze Your Dataset** page (supporting CSV uploads with `,`/`;`/`\t`/`|`/`:` delimiter auto-detection, **Auto-Select Columns**, flexible 2–6 feature scoring, 6 interactive business-insight charts, and formula-safe CSV & Markdown report downloads).
 
 ### Model Comparison & Silhouette Scores (20,000-Customer Sample)
 | Model | Clusters Found | Silhouette Score |
@@ -61,8 +61,19 @@ ecommerce-behavior-segmentation/
 ├── report/
 │   ├── .gitkeep
 │   └── ecommerce-behavior-segmentation-report.pdf  # Full analytical PDF report with charts
-├── app.py                                 # Interactive Streamlit dashboard & simulator
-├── requirements.txt                       # Python dependencies for Streamlit deployment
+├── app.py                                 # Entry point, header, sidebar navigation & error boundary
+├── src/
+│   ├── data.py                            # Pre-computed datasets, centroids, feature specs & colors
+│   ├── model.py                           # Single & batch customer classification (log1p Euclidean)
+│   ├── ui_helpers.py                      # Plotly theming, Light/Dark CSS & segment guide cards
+│   └── views/
+│       ├── overview.py                    # Overview & Data Quality page
+│       ├── funnel_eda.py                  # Funnel & EDA Insights page
+│       ├── segments_ml.py                 # Customer Segments & ML page
+│       ├── simulator.py                   # Interactive Segment Simulator page
+│       ├── analyze_dataset.py             # Custom CSV upload, auto-mapping, charts & downloads
+│       └── recommendations.py             # Business Recommendations page
+├── requirements.txt                       # Python dependencies (Streamlit >= 1.50.0)
 └── README.md                              # Project documentation
 ```
 
