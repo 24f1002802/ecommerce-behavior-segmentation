@@ -29,15 +29,39 @@ def show_asset(filename: str, caption: str) -> None:
 def apply_theme(dark_mode: bool) -> str:
     """Inject light/dark CSS theme and sidebar navigation box styling."""
     nav_box_css = """
+        .block-container {
+            padding-top: 1.5rem !important;
+            padding-bottom: 2rem !important;
+        }
         div.stButton > button {
             border-radius: 10px !important;
-            padding: 0.55rem 0.75rem !important;
+            padding: 0.5rem 0.7rem !important;
             font-weight: 500 !important;
             transition: all 0.18s ease-in-out !important;
         }
         div.stButton > button p {
             margin: 0 !important;
-            font-size: 0.86rem !important;
+            font-size: 0.84rem !important;
+            line-height: 1.25 !important;
+        }
+        @media (max-width: 768px) {
+            .block-container {
+                padding-left: 0.85rem !important;
+                padding-right: 0.85rem !important;
+                padding-top: 1rem !important;
+            }
+            div[data-testid="stHorizontalBlock"] {
+                gap: 0.5rem !important;
+            }
+            div.stButton > button {
+                padding: 0.45rem 0.55rem !important;
+            }
+            div.stButton > button p {
+                font-size: 0.78rem !important;
+            }
+            [data-testid="stMetricValue"] {
+                font-size: 1.35rem !important;
+            }
         }
     """
     if dark_mode:
@@ -114,6 +138,7 @@ def render_segment_guide() -> None:
                     border-top: 4px solid {color};
                     border-radius: 10px;
                     padding: 0.9rem 1rem;
+                    margin-bottom: 0.75rem;
                     height: 100%;
                 ">
                     <div style="font-weight: 700; font-size: 1.02rem; color: {color}; margin-bottom: 0.4rem;">
