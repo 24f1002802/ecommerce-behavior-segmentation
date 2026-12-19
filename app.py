@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 
 from src.ui_helpers import apply_theme
@@ -16,9 +17,9 @@ st.set_page_config(
 )
 
 # ---------------------------------------------------------------------------
-# Sidebar Navigation & Theme Switcher
+# Sidebar (Theme & Dataset Info)
 # ---------------------------------------------------------------------------
-st.sidebar.title("Navigation")
+st.sidebar.title("Settings")
 dark_mode = st.sidebar.toggle("Dark Mode", value=False)
 plotly_template = apply_theme(dark_mode)
 
@@ -34,19 +35,8 @@ PAGES = [
 if "active_page" not in st.session_state:
     st.session_state.active_page = PAGES[0][0]
 
-st.sidebar.markdown("##### Sections")
-for name, icon, _ in PAGES:
-    is_active = st.session_state.active_page == name
-    if st.sidebar.button(
-        f"{icon}  {name}",
-        key=f"nav_{name}",
-        width="stretch",
-        type="primary" if is_active else "secondary",
-    ):
-        st.session_state.active_page = name
-        st.rerun()
-
 st.sidebar.markdown("---")
+st.sidebar.markdown("##### Dataset Details")
 st.sidebar.markdown(
     "**Dataset:** [REES46 Multi-Category Store](https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store)  \n"
     "**Source:** [REES46 Open CDP](https://rees46.com/en/open-cdp)  \n"
@@ -55,8 +45,21 @@ st.sidebar.markdown(
     "**Engine:** DuckDB + Scikit-Learn"
 )
 
+report_path = os.path.join("report", "ecommerce-behavior-segmentation-report.pdf")
+if os.path.exists(report_path):
+    st.sidebar.markdown("---")
+    st.sidebar.markdown("##### Project Report")
+    with open(report_path, "rb") as pdf_file:
+        st.sidebar.download_button(
+            label="📄 Download Project Report (PDF)",
+            data=pdf_file.read(),
+            file_name="ecommerce-behavior-segmentation-report.pdf",
+            mime="application/pdf",
+            width="stretch",
+        )
+
 # ---------------------------------------------------------------------------
-# Header & Page Dispatch
+# Header, Top Navigation & Page Dispatch
 # ---------------------------------------------------------------------------
 hdr_left, hdr_right = st.columns([3.2, 1.3])
 with hdr_left:
@@ -83,6 +86,21 @@ with hdr_right:
         """,
         unsafe_allow_html=True,
     )
+
+nav_cols = st.columns(len(PAGES))
+for col, (name, icon, _) in zip(nav_cols, PAGES):
+    is_active = st.session_state.active_page == name
+    with col:
+        if st.button(
+            f"{icon} {name}",
+            key=f"nav_{name}",
+            width="stretch",
+            type="primary" if is_active else "secondary",
+        ):
+            st.session_state.active_page = name
+            st.rerun()
+
+st.markdown("---")
 
 page_handlers = {name: handler for name, _, handler in PAGES}
 try:

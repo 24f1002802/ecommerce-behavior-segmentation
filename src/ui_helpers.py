@@ -29,18 +29,15 @@ def show_asset(filename: str, caption: str) -> None:
 def apply_theme(dark_mode: bool) -> str:
     """Inject light/dark CSS theme and sidebar navigation box styling."""
     nav_box_css = """
-        section[data-testid="stSidebar"] div.stButton > button {
-            width: 100%;
-            justify-content: flex-start !important;
-            text-align: left !important;
+        div.stButton > button {
             border-radius: 10px !important;
-            padding: 0.6rem 0.9rem !important;
+            padding: 0.55rem 0.75rem !important;
             font-weight: 500 !important;
             transition: all 0.18s ease-in-out !important;
         }
-        section[data-testid="stSidebar"] div.stButton > button p {
+        div.stButton > button p {
             margin: 0 !important;
-            font-size: 0.92rem !important;
+            font-size: 0.86rem !important;
         }
     """
     if dark_mode:
@@ -52,16 +49,16 @@ def apply_theme(dark_mode: bool) -> str:
             [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {{ color: #F8FAFC; }}
             .stMarkdown, .stCaption, h1, h2, h3, p, label {{ color: #F8FAFC !important; }}
             {nav_box_css}
-            section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
-                background-color: #0F172A !important;
+            div.stButton > button[kind="secondary"] {{
+                background-color: #1E293B !important;
                 border: 1px solid #334155 !important;
                 color: #E2E8F0 !important;
             }}
-            section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{
+            div.stButton > button[kind="secondary"]:hover {{
                 background-color: #273549 !important;
                 border-color: #60A5FA !important;
             }}
-            section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
+            div.stButton > button[kind="primary"] {{
                 background: linear-gradient(90deg, #2563EB, #3B82F6) !important;
                 border: 1px solid #60A5FA !important;
                 color: #FFFFFF !important;
@@ -79,17 +76,17 @@ def apply_theme(dark_mode: bool) -> str:
         .stApp {{ background-color: #FFFFFF; color: #0F172A; }}
         section[data-testid="stSidebar"] {{ background-color: #F1F5F9; color: #0F172A; }}
         {nav_box_css}
-        section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
+        div.stButton > button[kind="secondary"] {{
             background-color: #FFFFFF !important;
             border: 1px solid #CBD5E1 !important;
             color: #1E293B !important;
         }}
-        section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{
+        div.stButton > button[kind="secondary"]:hover {{
             background-color: #EFF6FF !important;
             border-color: #3B82F6 !important;
             color: #1D4ED8 !important;
         }}
-        section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
+        div.stButton > button[kind="primary"] {{
             background: linear-gradient(90deg, #2563EB, #3B82F6) !important;
             border: 1px solid #2563EB !important;
             color: #FFFFFF !important;
