@@ -30,7 +30,7 @@ def apply_theme(dark_mode: bool) -> str:
     """Inject light/dark CSS theme and sidebar navigation box styling."""
     nav_box_css = """
         .block-container {
-            padding-top: 1.5rem !important;
+            padding-top: 3.75rem !important;
             padding-bottom: 2rem !important;
         }
         div.stButton > button {
@@ -48,7 +48,7 @@ def apply_theme(dark_mode: bool) -> str:
             .block-container {
                 padding-left: 0.85rem !important;
                 padding-right: 0.85rem !important;
-                padding-top: 1rem !important;
+                padding-top: 3.85rem !important;
             }
             div[data-testid="stHorizontalBlock"] {
                 gap: 0.5rem !important;
