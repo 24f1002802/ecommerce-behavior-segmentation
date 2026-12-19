@@ -66,9 +66,10 @@ st.markdown(
     <style>
     .top-header-wrap {
         display: flex;
+        flex-direction: row;
         justify-content: space-between;
         align-items: flex-start;
-        gap: 1rem;
+        gap: 0.75rem;
         margin-bottom: 0.75rem;
     }
     .top-header-title {
@@ -77,7 +78,7 @@ st.markdown(
     }
     .top-header-title h1 {
         margin: 0 0 0.25rem 0;
-        font-size: clamp(1.35rem, 2.4vw, 2.15rem);
+        font-size: clamp(1.1rem, 2.2vw, 2.15rem);
         font-weight: 700;
         line-height: 1.18;
     }
@@ -85,14 +86,10 @@ st.markdown(
         flex: 0 0 auto;
         border: 1px solid rgba(148, 163, 184, 0.35);
         border-radius: 10px;
-        padding: 0.6rem 0.85rem;
-        font-size: 0.83rem;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
         line-height: 1.4;
         white-space: nowrap;
-    }
-    @media (max-width: 520px) {
-        .top-header-wrap { flex-direction: column; }
-        .top-header-author { align-self: flex-end; }
     }
     </style>
     <div class="top-header-wrap">
