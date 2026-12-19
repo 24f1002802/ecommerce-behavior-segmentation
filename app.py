@@ -61,31 +61,59 @@ if os.path.exists(report_path):
 # ---------------------------------------------------------------------------
 # Header, Top Navigation & Page Dispatch
 # ---------------------------------------------------------------------------
-hdr_left, hdr_right = st.columns([3.2, 1.3])
-with hdr_left:
-    st.title("E-Commerce Customer Segmentation & Funnel Analytics")
-    st.caption("Out-of-core analytics & unsupervised ML on 110M+ clickstream events (Oct–Nov 2019)")
-with hdr_right:
-    st.markdown(
-        """
-        <div style="
-            border: 1px solid rgba(148, 163, 184, 0.35);
-            border-radius: 10px;
-            padding: 0.7rem 0.9rem;
-            margin-top: 0.6rem;
-            font-size: 0.85rem;
-            line-height: 1.45;
-        ">
-            <div style="font-weight: 700; font-size: 0.95rem;">Shubham Yadav</div>
-            <div style="opacity: 0.8; margin-bottom: 0.4rem;">IIT Madras · BS Data Science</div>
+st.markdown(
+    """
+    <style>
+    .top-header-wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+    }
+    .top-header-title {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .top-header-title h1 {
+        margin: 0 0 0.25rem 0;
+        font-size: clamp(1.35rem, 2.4vw, 2.15rem);
+        font-weight: 700;
+        line-height: 1.18;
+    }
+    .top-header-author {
+        flex: 0 0 auto;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        border-radius: 10px;
+        padding: 0.6rem 0.85rem;
+        font-size: 0.83rem;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+    @media (max-width: 520px) {
+        .top-header-wrap { flex-direction: column; }
+        .top-header-author { align-self: flex-end; }
+    }
+    </style>
+    <div class="top-header-wrap">
+        <div class="top-header-title">
+            <h1>E-Commerce Customer Segmentation &amp; Funnel Analytics</h1>
+            <div style="font-size: 0.88rem; opacity: 0.72;">
+                Out-of-core analytics &amp; unsupervised ML on 110M+ clickstream events (Oct–Nov 2019)
+            </div>
+        </div>
+        <div class="top-header-author">
+            <div style="font-weight: 700; font-size: 0.94rem;">Shubham Yadav</div>
+            <div style="opacity: 0.8; margin-bottom: 0.3rem;">IIT Madras · BS Data Science</div>
             <a href="https://github.com/24f1002802/ecommerce-behavior-segmentation" target="_blank"
-               style="text-decoration: none; font-weight: 600; color: #3B82F6; margin-right: 0.75rem;">GitHub ↗</a>
+               style="text-decoration: none; font-weight: 600; color: #3B82F6; margin-right: 0.7rem;">GitHub ↗</a>
             <a href="https://www.linkedin.com/in/shubham-yadav-402483345" target="_blank"
                style="text-decoration: none; font-weight: 600; color: #0A66C2;">LinkedIn ↗</a>
         </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 nav_cols = st.columns(len(PAGES))
 for col, (name, icon, _) in zip(nav_cols, PAGES):
