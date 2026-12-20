@@ -46,12 +46,14 @@ st.sidebar.markdown(
 )
 
 report_path = os.path.join("report", "ecommerce-behavior-segmentation-report.pdf")
+report_url = "https://github.com/24f1002802/ecommerce-behavior-segmentation/blob/main/report/ecommerce-behavior-segmentation-report.pdf"
+st.sidebar.markdown("---")
+st.sidebar.markdown("##### Project Report")
+st.sidebar.markdown(f"[View Report ↗]({report_url})")
 if os.path.exists(report_path):
-    st.sidebar.markdown("---")
-    st.sidebar.markdown("##### Project Report")
     with open(report_path, "rb") as pdf_file:
         st.sidebar.download_button(
-            label="📄 Download Project Report (PDF)",
+            label="📄 Download Report (PDF)",
             data=pdf_file.read(),
             file_name="ecommerce-behavior-segmentation-report.pdf",
             mime="application/pdf",
